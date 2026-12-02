@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>加入 Sync 账本</title>
+<style>
+  :root { --bg:#f9fafb; --card:#ffffff; --text:#111827; --sub:#374151; --border:#d1d5db; --primary:#1d4ed8; --on:#ffffff; --warn:#78350f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111827; --card:#1f2937; --text:#f9fafb; --sub:#d1d5db; --border:#4b5563; --primary:#93c5fd; --on:#111827; --warn:#fcd34d; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif; font-size:18px; line-height:1.6; }
+  main { max-width:480px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:28px; margin:0 0 8px; }
+  p { color:var(--sub); margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin:20px 0; text-align:center; }
+  .label { color:var(--sub); font-size:16px; }
+  .code { font-size:40px; font-weight:700; letter-spacing:6px; margin:8px 0; font-variant-numeric:tabular-nums; }
+  .btn { display:block; width:100%; min-height:56px; padding:14px; border-radius:12px; border:0; font-size:20px; font-weight:700;
+    text-decoration:none; text-align:center; background:var(--primary); color:var(--on); margin-top:12px; cursor:pointer; }
+  .btn.secondary { background:var(--card); color:var(--text); border:2px solid var(--border); }
+  ol { padding-left:22px; color:var(--sub); } li { margin-bottom:8px; }
+  .warn { color:var(--warn); font-weight:600; }
+  .hidden { display:none; }
+  .lang { position:absolute; top:16px; right:16px; background:none; border:1px solid var(--border); border-radius:999px;
+    color:var(--text); font-size:16px; padding:8px 14px; min-height:44px; cursor:pointer; }
+  main { position:relative; }
+</style>
+</head>
+<body>
+<main>
+  <button class="lang" id="lang" type="button"></button>
+  <h1 data-t="title">加入 Sync 账本</h1>
+  <p data-t="intro">家人邀请你一起记账。</p>
+
+  <div id="ok" class="hidden">
+    <div class="card">
+      <div class="label" data-t="code">邀请码</div>
+      <div class="code" id="code"></div>
+      <button class="btn secondary" id="copy" type="button" data-t="copy">复制邀请码</button>
+    </div>
+
+    <a class="btn" id="open" href="#" data-t="open">打开 Sync 加入</a>
+    <a class="btn secondary" id="download" href="#" data-t="download">还没安装？下载 Sync（Android）</a>
+
+    <ol style="margin-top:24px">
+      <li data-t="step1">已安装：按「打开 Sync 加入」，登录后邀请码会自动填好，再按「加入账本」。</li>
+      <li data-t="step2">没安装：先下载安装，打开 Sync 登录后，在「用邀请码加入」输入上面的邀请码。</li>
+      <li data-t="step3">按钮没反应？复制邀请码，自己打开 Sync 输入就好。</li>
+    </ol>
+  </div>
+
+  <div id="bad" class="hidden card">
+    <p class="warn" data-t="bad1">这个邀请链接不完整。</p>
+    <p data-t="bad2">请向家人要一个新的邀请链接，或者直接要 8 位邀请码。</p>
+  </div>
+</main>
+
+<script>
+  // ⬇ 每次重新打包 APK 后，把这里换成新的安装包链接（和 app.json 的 extra.downloadUrl 一样）
+  var DOWNLOAD_URL = 'https://expo.dev/artifacts/eas/uDvPPeZEOtQ6nUU7jMje7OZ-lHy7TFkMMbcXEMEIyU0.apk';
+  var PACKAGE = 'com.jing0515.sync';
+
+  // 中英双语：按浏览器语言自动选择，右上角可以切换
+  var TEXT = {
+    zh: {
+      title: '加入 Sync 账本', intro: '家人邀请你一起记账。', code: '邀请码', copy: '复制邀请码', copied: '已复制 ✓',
+      copyPrompt: '复制邀请码：', open: '打开 Sync 加入', download: '还没安装？下载 Sync（Android）',
+      step1: '已安装：按「打开 Sync 加入」，登录后邀请码会自动填好，再按「加入账本」。',
+      step2: '没安装：先下载安装，打开 Sync 登录后，在「用邀请码加入」输入上面的邀请码。',
+      step3: '按钮没反应？复制邀请码，自己打开 Sync 输入就好。',
+      bad1: '这个邀请链接不完整。', bad2: '请向家人要一个新的邀请链接，或者直接要 8 位邀请码。',
+      other: 'English', doc: '加入 Sync 账本'
+    },
+    en: {
+      title: 'Join a Sync ledger', intro: 'Your family invited you to keep accounts together.', code: 'Invite code',
+      copy: 'Copy invite code', copied: 'Copied ✓', copyPrompt: 'Copy the invite code:', open: 'Open Sync to join',
+      download: "Don't have it? Download Sync (Android)",
+      step1: "Installed: tap 'Open Sync to join'. After you sign in, the code is filled in for you. Then tap 'Join ledger'.",
+      step2: "Not installed: download and install it first. Open Sync, sign in, and enter the code above under 'Join with an invite code'.",
+      step3: 'Button not working? Copy the code and enter it in Sync yourself.',
+      bad1: 'This invite link is incomplete.', bad2: 'Please ask your family for a new invite link, or just the 8-character code.',
+      other: '中文', doc: 'Join a Sync ledger'
+    }
+  };
+  var lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  function apply() {
+    var tx = TEXT[lang];
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = tx.doc;
+    var els = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = tx[els[i].getAttribute('data-t')];
+    document.getElementById('lang').textContent = tx.other;
+  }
+  document.getElementById('lang').onclick = function () { lang = lang === 'zh' ? 'en' : 'zh'; apply(); };
+  apply();
+
+  // 这个网页不存任何资料：邀请码只来自链接本身
+  var code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) {
+    document.getElementById('bad').classList.remove('hidden');
+  } else {
+    document.getElementById('ok').classList.remove('hidden');
+    document.getElementById('code').textContent = code.slice(0, 4) + ' ' + code.slice(4);
+    var app = 'sync://join?code=' + code;
+    var android = /Android/i.test(navigator.userAgent);
+    // Android：用 intent 链接，没安装时自动跳去下载
+    document.getElementById('open').href = android
+      ? 'intent://join?code=' + code + '#Intent;scheme=sync;package=' + PACKAGE +
+        ';S.browser_fallback_url=' + encodeURIComponent(DOWNLOAD_URL) + ';end'
+      : app;
+    document.getElementById('download').href = DOWNLOAD_URL;
+    document.getElementById('copy').onclick = function () {
+      var btn = this;
+      var done = function () { btn.textContent = TEXT[lang].copied; };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { prompt(TEXT[lang].copyPrompt, code); });
+      else prompt(TEXT[lang].copyPrompt, code);
+    };
+  }
+</script>
+</body>
+</html>
